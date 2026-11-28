@@ -1,0 +1,5 @@
+<!-- moderation bot opens every thread with a live session
+     and a "flag" cookie that isn't httpOnly -->
+
+     the comment in the hmtl of foum . 
+     
