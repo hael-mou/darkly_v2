@@ -7,9 +7,9 @@
 04_weak_jwt_secret
 05_unrestricte_file_upload
 06_reflected_xss
-07_blind_xss
+07_blind_xss => DONE
 08_mass_assignment
-09_xxe_to_ssrf
+09_xxe_to_ssrf => DONE
 10_change_privilege_admin_panal
 11_path_traversal
 12_open_redirect
