@@ -1,7 +1,6 @@
-# [High] Stored XSS - Session Cookie Theft Through Forum Posts
+# Stored XSS - Session Cookie Theft Through Forum Posts
 
 ```bash
-**Severity:** High
 **Vulnerability Type:** Stored Cross-Site Scripting (XSS)
 **Affected Asset:** Forum / User Sessions
 **Attack Vector:** Authenticated User

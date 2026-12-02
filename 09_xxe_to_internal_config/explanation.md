@@ -1,7 +1,6 @@
-# [High] XML External Entity (XXE) - Internal Configuration Disclosure Through Agenda Import
+# XML External Entity (XXE) - Internal Configuration Disclosure Through Agenda Import
 
 ```bash
-**Severity:** High
 **Vulnerability Type:** XML External Entity (XXE) Injection
 **Affected Asset:** Agenda XML Import / Internal Configuration
 **Attack Vector:** Authenticated User
