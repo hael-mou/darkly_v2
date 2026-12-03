@@ -133,5 +133,5 @@ If the JWT signing secret was disclosed, invalidate affected tokens and replace 
 
 ---
 
-**Researcher:** Nassima Dahib And Hamza EL Moudden 
+**Researcher:** Nassima Dahib And Hamza EL Moudden <br />
 **Date:** [2026-11-28]

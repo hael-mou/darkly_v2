@@ -123,5 +123,5 @@ Do not rely exclusively on blacklisting dangerous HTML tags.
 
 ---
 
-**Researcher:** Nassima Dahib And Hamza El Moudden
+**Researcher:** Nassima Dahib And Hamza El Moudden <br />
 **Date:** [2026-11-28]
