@@ -37,11 +37,9 @@ MD5 password hashes are vulnerable to offline guessing. An attacker who obtains 
 
 - Replace MD5 password storage with a modern password-hashing algorithm such as Argon2id, scrypt, or bcrypt.
 - Use a unique, cryptographically random salt for every password.
-- Configure the password-hashing function with an appropriate memory, CPU, and iteration cost.
 - On login, transparently migrate existing passwords to the secure algorithm after successful authentication.
 - Enforce strong and unique passwords.
 - Invalidate affected credentials and require password resets if stored hashes may have been exposed.
-- Do not implement custom password-hashing logic.
 
 ---
 **Researcher:** Hamza EL Moudden & Nassima Dahib <br/>
