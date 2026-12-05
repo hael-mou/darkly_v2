@@ -1,140 +1,88 @@
-# Weak Password - Login Password Guessing
+# Weak Password - Password Guessing Due to Weak Credentials and Missing Rate Limiting
 
 <blockquote>
 <pre style="white-space: pre-wrap;">
-<strong>Vulnerability Type :</strong> Weak Password / Brute-Forceable Credentials
+<strong>Vulnerability Type :</strong> Weak Password / Missing Rate Limiting
 <strong>OWASP              :</strong> A07_2025 - Identification and Authentication Failures
 <strong>Affected Asset     :</strong> Login Functionality
-<strong>Attack Vector:</strong> Unauthenticated User
+<strong>Attack Vector      :</strong> Unauthenticated User
 </pre>
 </blockquote>
 
 # 01. Vulnerability Description
 
-A weak-password vulnerability was identified in the login functionality.
+A weak-password vulnerability was identified in the application's authentication functionality.
 
-The application account `jdoe@student.42.tech` can be tested against a local list of common passwords. The script has no indication that the login endpoint implements effective rate limiting or account lockout. Instead, it attempts every password in the supplied wordlist until the server indicates that a login was accepted.
+During the investigation, a public forum post belonging to the account `jdoe` revealed that the user had never changed their initial registration password. The post also indicated that the password was short and predictable.
 
-This demonstrates that predictable or commonly reused passwords make account compromise possible through automated password guessing.
+Based on this information, a password-guessing attack was conducted using a wordlist containing common passwords collected from publicly available sources.
+
+The login endpoint did not appear to enforce effective rate limiting or account lockout during testing, allowing multiple password attempts without being blocked.
+
+Combining predictable credentials with insufficient protection against automated login attempts makes user accounts vulnerable to password-guessing attacks.
 
 # 02. Manipulation Scenarios
 
-**<u># Step 01:</u>** The script defines the target, account identity, and password-list location:
+**<u># Step 01:</u>** During the application reconnaissance, inspect the public forum and identify a post published by the target account `jdoe`.
 
-```python
-URL           = "http://localhost:4942"
-EMAIL         = "jdoe@student.42.tech"
-PASSWORD_LIST = "passwords.txt"
-```
+The user explicitly mentions that they have never changed their registration password and that it is short and predictable.
 
-The password file is read relative to the script directory through:
+The comments also highlight that the password may be vulnerable to dictionary-based guessing.
 
-```python
-with open("Resources/" + PASSWORD_LIST, "r") as f:
-```
+This information provides an initial lead for investigating the account's password security.
 
-The file contains 199 sample passwords.
+![Screenshot 01](Resources/screen1.png)
 
 ---
 
-**<u># Step 02:</u>** The script removes surrounding whitespace from every list entry:
+**<u># Step 02:</u>** Based on the information collected from the forum post, prepare a wordlist containing common passwords from publicly available sources.
 
-```python
-passwords = [line.strip() for line in f.readlines()]
-```
+Use the target account's identity:
 
-Blank lines or unexpected whitespace do not become passwords.
+`jdoe@student.42.tech`
 
----
+The objective is to test whether the account uses one of the commonly known passwords.
 
-**<u># Step 03:</u>** For every candidate, the script sends a login POST request:
-
-```python
-response = requests.post(
-    f"{URL}/login",
-    data={
-        "identity": EMAIL,
-        "password": password
-    },
-    timeout=5,
-    allow_redirects=True
-)
-```
-
-The values are submitted as form data, which matches the login page's HTML form submission style.
 
 ---
 
-**<u># Step 04:</u>** The script uses the following success heuristic:
+**<u># Step 03:</u>** Test the login functionality by submitting multiple password candidates against the authentication endpoint.
 
-```python
-if response.status_code == 200 \
-    and "/login" not in response.url:
-```
+During the testing, observe that the application continues accepting login attempts without enforcing an effective rate limit or temporarily blocking repeated failed attempts.
 
-The request must return `200 OK`, and the final URL must no longer contain `/login`. This indicates that automatic redirects reached an authenticated page.
+This allows the password-guessing process to continue automatically.
 
-When both conditions are true, the script prints the candidate:
-
-```text
-[+] Password found: <password>
-```
-
-# 03. How the Script Works
-
-1. Loads every password from `Resources/passwords.txt`.
-2. Prints the number of loaded candidates.
-3. Iterates through the list using `enumerate(..., start=1)`.
-4. Updates the terminal status line to show the current candidate and progress.
-5. Sends the identity and password as form data to `/login`.
-6. Enables redirect following with `allow_redirects=True`.
-7. Checks the HTTP status and final redirected URL.
-8. Stops and prints the first candidate that appears to succeed.
-
-The script does not extract or print a challenge flag. Its result is the discovered account password.
-
-# 04. Important Parameters and Techniques
-
-- **Identity:** `jdoe@student.42.tech`
-- **Request type:** HTTP POST
-- **Content type:** Form data through `data={...}`
-- **Timeout:** Five seconds per attempt
-- **Redirect handling:** Enabled
-- **Success check:** HTTP `200` with a final URL outside `/login`
-- **Wordlist:** `Resources/passwords.txt`
-
-The script's success check depends on application redirect behavior. The application must redirect to a post-login page for the check to identify success correctly.
-
-# 05. Security Impact
-
-An attacker could gain access to the account if one of the tested common passwords is valid. With a valid session, the attacker may access account information and any functionality authorized for the account. Repeated guessing also wastes server resources and may expose accounts to lockout denial of service if weak lockout protections exist.
-
-# 06. Remediation Recommendations
-
-- Require long, unique passwords and prevent known/common-password passwords.
-- Enable secure account lockout or progressive delays.
-- Apply IP and account-level rate limiting.
-- Detect and alert on repeated failed login attempts.
-- Use multi-factor authentication for sensitive accounts.
-- Implement secure password hashing with a modern password-hashing algorithm and unique salts.
-- Do not allow many password attempts from a single account or source.
-
-# 07. Expected Result
-
-A successful run updates the status line and prints:
-
-```text
-[+] Password found: <matching password>
-```
-
-If no candidate succeeds, the script prints:
-
-```text
-[-] Password not found in the provided list
-```
-
-The script can only report passwords present in `Resources/passwords.txt`; a failed run means that the wordlist did not contain a successful candidate or that the server success heuristic did not match the application's response.
 
 ---
+
+**<u># Step 04:</u>** Continue testing the password candidates until a valid credential is identified.
+
+Use the discovered credential to authenticate through the normal login functionality and verify that access to the account is successfully granted.
+
+
+# 03. Security Impact
+
+An attacker could exploit weak and predictable passwords to gain unauthorized access to user accounts through automated password guessing.
+
+The absence of effective rate limiting or account lockout makes these attacks easier to perform by allowing repeated authentication attempts.
+
+Successful account compromise may expose private user information and allow attackers to perform actions using the victim's account privileges.
+
+# 04. Remediation Recommendations
+
+- **Enforce Strong Password Requirements:** Encourage long, unique passwords and prevent the use of commonly known or compromised passwords.
+
+- **Implement Rate Limiting:** Restrict the number of failed authentication attempts within a defined time period.
+
+- **Apply Account Protection:** Introduce progressive delays or temporary account lockout after repeated failed login attempts.
+
+- **Monitor Authentication Attempts:** Detect and log unusual login activity, including repeated failed attempts against individual accounts.
+
+- **Implement Multi-Factor Authentication:** Require an additional authentication factor to reduce the impact of compromised passwords.
+
+- **Protect User Information:** Avoid exposing information in public posts or application features that could help attackers predict users' passwords.
+
+---
+
 **Researcher:** Hamza EL Moudden & Nassima Dahib <br/>
 **Date:** [2026-12-02]
